@@ -131,7 +131,7 @@ async function syncSongs(){
      if(oldError){missingAudio++;console.warn('Old audio unavailable for migration',remote.id,oldError);remoteById.delete(local.id);continue}
      sourceAudio=oldBlob;
     }
-    await uploadSongToCloud({...local,audio:sourceAudio});
+    await uploadSongToCloud({...local,audio:sourceAudio,audioPath:null});
     migratedAudio++;remoteById.delete(local.id);continue;
    }
    const localTime=Number(local.updatedAt||0),remoteTime=remote?new Date(remote.updated_at).getTime():0;
@@ -154,7 +154,7 @@ async function syncSongs(){
     else imported.audio=blob;
    }
    if(imported.audio&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
-    await uploadSongToCloud(imported);migratedAudio++;continue;
+    await uploadSongToCloud({...imported,audioPath:null});migratedAudio++;continue;
    }
    await putSong(imported);
   }
