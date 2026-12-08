@@ -121,9 +121,16 @@ async function syncSongs(){
   const remoteById=new Map((remoteRows||[]).map(r=>[r.id,r]));
   for(const local of songs){
    const remote=remoteById.get(local.id);
-   // Move older account-private audio into the public shared folder when this device still has its local audio copy.
-   if(local.audio&&remote&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
-    await uploadSongToCloud(local);migratedAudio++;remoteById.delete(local.id);continue;
+   // Migrate old private audio: use the local copy if present, otherwise download the old object first.
+   if(remote&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
+    let sourceAudio=local.audio||null;
+    if(!sourceAudio){
+     const {data:oldBlob,error:oldError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
+     if(oldError){missingAudio++;console.warn('Old audio unavailable for migration',remote.id,oldError);remoteById.delete(local.id);continue}
+     sourceAudio=oldBlob;
+    }
+    await uploadSongToCloud({...local,audio:sourceAudio});
+    migratedAudio++;remoteById.delete(local.id);continue;
    }
    const localTime=Number(local.updatedAt||0),remoteTime=remote?new Date(remote.updated_at).getTime():0;
    if(!remote||localTime>remoteTime){await uploadSongToCloud(local);remoteById.delete(local.id)}
@@ -143,6 +150,9 @@ async function syncSongs(){
     const {data:blob,error}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
     if(error){missingAudio++;console.warn('Audio unavailable for',remote.id,error)}
     else imported.audio=blob;
+   }
+   if(imported.audio&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
+    await uploadSongToCloud(imported);migratedAudio++;continue;
    }
    await putSong(imported);
   }
