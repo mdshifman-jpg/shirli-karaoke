@@ -120,7 +120,7 @@ async function syncSongs(){
   const {data:remoteRows,error}=await cloud.from('karaoke_songs').select('*').order('updated_at',{ascending:true});
   if(error)throw error;
   for(const remote of (remoteRows||[])){
-   const imported={id:remote.id,title:remote.title,artist:remote.artist||'',lyrics:Array.isArray(remote.lyrics)?remote.lyrics:[],timings:Array.isArray(remote.timings)?remote.timings:[],audioPath:remote.audio_path||null,updatedAt:new Date(remote.updated_at).getTime(),audio:null};
+   const imported={id:remote.id,title:remote.title,artist:remote.artist||'',lyrics:normalizeLyrics(remote.lyrics),timings:Array.isArray(remote.timings)?remote.timings:[],audioPath:remote.audio_path||null,updatedAt:new Date(remote.updated_at).getTime(),audio:null};
    if(remote.audio_path){
     const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
     if(downloadError)throw new Error('לא ניתן להוריד קובץ שמע ('+remote.title+'): '+downloadError.message);
@@ -150,7 +150,7 @@ $('loginBtn').onclick=async()=>{
 $('syncBtn').onclick=()=>syncSongs();
 $('logoutBtn').onclick=async()=>{if(cloud)await cloud.auth.signOut();currentUser=null;cloudMessage('התנתקת מהחשבון.')};
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function lines(){return (songs.find(s=>s.id===selectedId)?.lyrics||[]).filter(x=>x.trim())}
+function normalizeLyrics(value){if(Array.isArray(value))return value.map(x=>String(x??'').trim()).filter(Boolean);if(typeof value==='string'){const t=value.trim();if(!t)return[];if(t.startsWith('[')){try{const parsed=JSON.parse(t);if(Array.isArray(parsed))return parsed.map(x=>String(x??'').trim()).filter(Boolean)}catch(e){}}return t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean)}return[]}\nfunction lines(){return normalizeLyrics(songs.find(s=>s.id===selectedId)?.lyrics)}
 function renderLyrics(){
  const ls=lines(), now=$('lineNow'), next=$('lineNext');
  if(!ls.length){now.innerHTML='<span class="empty">השורה הראשונה תופיע כאן</span>';next.innerHTML='<span class="empty">והשורה הבאה כאן</span>';$('lineCounter').textContent='מוכנים להתחיל? 🎤';return}
@@ -175,7 +175,7 @@ function start(){
 }
 function pause(){playing=false;lyricPaused=false;clearTimeout(introTimer);$('songSplash').classList.remove('show');stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'}
 function renderSongs(){const box=$('songList');box.innerHTML='';if(!songs.length){box.innerHTML='<small>עדיין לא נשמרו שירים</small>';return}songs.forEach(s=>{const row=document.createElement('div');row.className='songitem';const b=document.createElement('button');b.textContent='🎵 '+s.title+(s.artist?' — '+s.artist:'');b.onclick=()=>selectSong(s.id);const del=document.createElement('button');del.textContent='✕';del.title='מחיקת שיר';del.style.cssText='flex:0;color:#b23b6c;font-size:18px';del.onclick=async()=>{if(confirm('למחוק את השיר?')){await deleteSong(s.id);if(selectedId===s.id){selectedId=null;pause();audio.removeAttribute('src');$('trackTitle').textContent='בחר שיר מהרשימה או הוסף שיר חדש';renderLyrics()}songs=await allSongs();renderSongs()}};row.append(b,del);box.append(row)})}
-function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.';$('fullPlayToggle').textContent='▶ / ⏸'}
+function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=normalizeLyrics(s.lyrics).join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.';$('fullPlayToggle').textContent='▶ / ⏸'}
 $('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null,audioPath:file?null:(old?.audioPath||null),timings:old?.timings||[],updatedAt:Date.now()};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר במכשיר 💗';$('audioFile').value='';if(currentUser)syncSongs()};
 $('clearForm').onclick=()=>{$('songTitle').value='';$('artist').value='';$('lyrics').value='';$('audioFile').value='';$('saveStatus').textContent=''};
 $('playBtn').onclick=()=>playing?pause():start();
