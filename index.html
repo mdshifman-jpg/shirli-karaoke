@@ -114,27 +114,41 @@ async function uploadSongToCloud(song){
 async function syncSongs(){
  if(!cloud){cloudMessage('לא נטענה ספריית החיבור. בדוק חיבור לאינטרנט.');return}
  if(syncing)return;syncing=true;$('syncBtn').disabled=true;cloudMessage('מסנכרן את ספריית השירים המשותפת…');
+ let missingAudio=0,migratedAudio=0;
  try{
   const {data:remoteRows,error:remoteError}=await cloud.from('karaoke_songs').select('*').order('updated_at',{ascending:true});
   if(remoteError)throw remoteError;
   const remoteById=new Map((remoteRows||[]).map(r=>[r.id,r]));
   for(const local of songs){
    const remote=remoteById.get(local.id);
+   // Move older account-private audio into the public shared folder when this device still has its local audio copy.
+   if(local.audio&&remote&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
+    await uploadSongToCloud(local);migratedAudio++;remoteById.delete(local.id);continue;
+   }
    const localTime=Number(local.updatedAt||0),remoteTime=remote?new Date(remote.updated_at).getTime():0;
    if(!remote||localTime>remoteTime){await uploadSongToCloud(local);remoteById.delete(local.id)}
    else{
     const updated={...local,title:remote.title,artist:remote.artist||'',lyrics:remote.lyrics||[],timings:remote.timings||[],audioPath:remote.audio_path||null,updatedAt:remoteTime};
-    if(remote.audio_path){const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);if(downloadError)throw downloadError;updated.audio=blob}
+    if(remote.audio_path){
+     const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
+     if(downloadError){missingAudio++;console.warn('Audio unavailable for',remote.id,downloadError)}
+     else updated.audio=blob;
+    }
     await putSong(updated);remoteById.delete(local.id);
    }
   }
   for(const remote of remoteById.values()){
    const imported={id:remote.id,title:remote.title,artist:remote.artist||'',lyrics:remote.lyrics||[],timings:remote.timings||[],audioPath:remote.audio_path||null,updatedAt:new Date(remote.updated_at).getTime(),audio:null};
-   if(remote.audio_path){const {data:blob,error}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);if(error)throw error;imported.audio=blob}
+   if(remote.audio_path){
+    const {data:blob,error}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
+    if(error){missingAudio++;console.warn('Audio unavailable for',remote.id,error)}
+    else imported.audio=blob;
+   }
    await putSong(imported);
   }
   songs=await allSongs();renderSongs();if(selectedId&&songs.some(s=>s.id===selectedId))selectSong(selectedId);
-  cloudMessage('הסנכרון הושלם. '+songs.length+' שירים זמינים במכשיר הזה.');
+  if(missingAudio)cloudMessage('הסנכרון הושלם, אך '+missingAudio+' קובצי שמע ישנים לא נגישים. פתח את האתר במכשיר המקורי שבו הועלו השירים כדי לנסות להעביר אותם.');
+  else cloudMessage('הסנכרון הושלם. '+songs.length+' שירים זמינים במכשיר הזה.'+(migratedAudio?' הועברו '+migratedAudio+' קובצי שמע ישנים לתיקייה המשותפת.':''));
  }catch(e){console.error(e);cloudMessage('הסנכרון נכשל: '+(e.message||'בדוק את הגדרות Supabase ואת החיבור לאינטרנט.'))}
  finally{syncing=false;$('syncBtn').disabled=false}
 }
