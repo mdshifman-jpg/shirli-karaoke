@@ -42,7 +42,7 @@ input[type=text],textarea{width:100%;border:1px solid #ffffff25;border-radius:11
 <section class="card">
 <h2>☁️ התחברות וסנכרון שירים</h2>
 <div class="field"><label for="loginEmail">כתובת אימייל</label><input id="loginEmail" type="email" inputmode="email" value="M.D.SHIFMAN@GMAIL.COM" autocomplete="email"></div>
-<div class="actions"><button class="btn primary" id="loginBtn">שלח קישור התחברות למייל</button><button class="btn" id="syncBtn">סנכרן עכשיו</button><button class="btn" id="logoutBtn">התנתק</button></div>
+<div class="actions"><button class="btn primary" id="loginBtn" onpointerdown="document.getElementById('cloudStatus').textContent='נלחץ כפתור ההתחברות…'">שלח קישור התחברות למייל</button><button class="btn" id="syncBtn">סנכרן עכשיו</button><button class="btn" id="logoutBtn">התנתק</button></div>
 <p class="hint" id="cloudStatus">יש להתחבר עם כתובת המייל שבה נשמרו השירים.</p>
 <div style="height:1px;background:#ffffff20;margin:18px 0"></div>
 <h2>🎵 הכנת שיר</h2>
@@ -141,11 +141,11 @@ async function handleSession(session){
 $('loginBtn').onclick=async()=>{
  const email=$('loginEmail').value.trim();
  if(!email||!email.includes('@')){cloudMessage('הזן כתובת אימייל תקינה.');return}
- if(!cloud){cloudMessage('שירות החיבור לא נטען.');return}
+ if(!cloud){cloudMessage('שירות החיבור לא נטען. רענן את האתר ובדוק חיבור לאינטרנט.');return}
  $('loginBtn').disabled=true;cloudMessage('שולח קישור התחברות למייל…');
- const {error}=await cloud.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
- $('loginBtn').disabled=false;
- cloudMessage(error?'שגיאה: '+error.message:'נשלח קישור למייל. פתח אותו באותו מכשיר שבו פתוח האתר.');
+ try{const {error}=await cloud.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});cloudMessage(error?'שגיאה בשליחת המייל: '+error.message:'נשלח קישור למייל. פתח אותו באותו מכשיר שבו פתוח האתר.');}
+ catch(e){cloudMessage('שגיאה: '+(e?.message||'לא ניתן לשלוח כרגע.'))}
+ finally{$('loginBtn').disabled=false}
 };
 $('syncBtn').onclick=()=>syncSongs();
 $('logoutBtn').onclick=async()=>{if(cloud)await cloud.auth.signOut();currentUser=null;cloudMessage('התנתקת מהחשבון.')};
