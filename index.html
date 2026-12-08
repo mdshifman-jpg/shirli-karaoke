@@ -166,7 +166,7 @@ function drawVisualizer(){const canvas=$('visualizer');if(!canvas||!analyser)ret
 
 $('slower').onclick=()=>changeSpeed(-10);
 $('faster').onclick=()=>changeSpeed(10);
-audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸';startBeatTracking();scheduleWord()}};
+audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸';scheduleWord()}startBeatTracking()};
 audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'};
 audio.onended=()=>pause();
 (async()=>{try{db=await openDB();songs=await allSongs();renderSongs()}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
