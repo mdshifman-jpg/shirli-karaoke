@@ -99,6 +99,7 @@ function localSave(song){return putSong(song)}
 function cloudMessage(message){$('cloudStatus').textContent=message}
 async function uploadSongToCloud(song){
  if(!currentUser||!cloud)return;
+ song.updatedAt=Date.now();
  let audioPath=song.audioPath||null;
  if(song.audio){
   audioPath=currentUser.id+'/'+song.id+'.audio';
