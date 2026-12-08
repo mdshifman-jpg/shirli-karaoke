@@ -40,9 +40,10 @@ input[type=text],textarea{width:100%;border:1px solid #ffffff25;border-radius:11
 <header class="hero"><div class="crown">👑 🎈 🎂 🎈 👑</div><h1>יום הולדת שמח לשרה!</h1><p>שרים, שמחים וחוגגים מכל הלב 💗</p></header>
 <div class="layout">
 <section class="card">
-<h2>☁️ סנכרון שירים פתוח</h2>
-<div class="actions"><button class="btn" id="syncBtn">סנכרן עכשיו</button></div>
-<p class="hint" id="cloudStatus">הסנכרון פתוח לכולם. כל מי שיש לו את כתובת האתר יכול לצפות, להוסיף, לשנות ולמחוק שירים.</p>
+<h2>☁️ התחברות וסנכרון שירים</h2>
+<div class="field"><label for="loginEmail">כתובת אימייל</label><input id="loginEmail" type="email" inputmode="email" value="M.D.SHIFMAN@GMAIL.COM" autocomplete="email"></div>
+<div class="actions"><button class="btn primary" id="loginBtn">שלח קישור התחברות למייל</button><button class="btn" id="syncBtn">סנכרן עכשיו</button><button class="btn" id="logoutBtn">התנתק</button></div>
+<p class="hint" id="cloudStatus">יש להתחבר עם כתובת המייל שבה נשמרו השירים.</p>
 <div style="height:1px;background:#ffffff20;margin:18px 0"></div>
 <h2>🎵 הכנת שיר</h2>
 <div class="field"><label for="songTitle">שם השיר</label><input id="songTitle" type="text" placeholder="לדוגמה: שיר יום הולדת"></div>
@@ -50,7 +51,7 @@ input[type=text],textarea{width:100%;border:1px solid #ffffff25;border-radius:11
 <div class="field"><label for="audioFile">קובץ שיר או פלייבק</label><input class="file" id="audioFile" type="file" accept="audio/*"></div>
 <div class="field"><label for="lyrics">מילות השיר – כל שורה בשורה נפרדת</label><textarea id="lyrics" placeholder="שרה היקרה, היום כולנו כאן&#10;שרים לך מכל הלב..."></textarea></div>
 <div class="actions"><button class="btn primary" id="saveSong">שמור שיר</button><button class="btn" id="clearForm">נקה</button></div>
-<p class="hint">השירים נשמרים במכשיר ומסתנכרנים עם ספריית השירים המשותפת כשיש חיבור לאינטרנט. לאחר סנכרון ראשוני אפשר לנגן אותם גם ללא אינטרנט.</p>
+<p class="hint">השירים נשמרים במכשיר ומסתנכרנים לחשבון הפרטי שלך כשיש חיבור לאינטרנט. לאחר סנכרון ראשוני אפשר לנגן אותם גם ללא אינטרנט.</p>
 <div class="status" id="saveStatus"></div>
 <h2 style="margin-top:22px">📚 השירים שלי</h2><div class="songlist" id="songList"><small>עדיין לא נשמרו שירים</small></div>
 </section>
@@ -88,7 +89,7 @@ const $=id=>document.getElementById(id);
 const SUPABASE_URL='https://ylszovouopadtfrnfaqt.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_dWJ8DtNVvSHz5zQ-Ihf_4w_vI_Nndw3';
 const cloud=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-let syncing=false;
+let currentUser=null, syncing=false;
 let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, lyricPaused=false, audioUrl=null, audioCtx=null, analyser=null, beatFrame=null, lastOnset=0, beatIntervals=[], lastLevel=0, introTimer=null, visualizerCtx=null, vizData=null, voiceStarted=false, voiceSince=0, lastVocalPulse=0, vocalIntervals=[];
 const audio=$('audio');
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SarahKaraokeDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
@@ -98,73 +99,63 @@ function deleteSong(id){return new Promise((resolve,reject)=>{const r=db.transac
 function localSave(song){return putSong(song)}
 function cloudMessage(message){$('cloudStatus').textContent=message}
 async function uploadSongToCloud(song){
- if(!cloud)throw new Error('שירות הסנכרון לא נטען');
+ if(!currentUser||!cloud)throw new Error('יש להתחבר תחילה באמצעות כתובת האימייל');
  song.updatedAt=Date.now();
  let audioPath=song.audioPath||null;
- if(song.audio&&!audioPath){
-  // Upload as a new object without upsert. Supabase Storage may require extra
-  // SELECT/UPDATE permissions for upsert=true and reject the request with an RLS error.
-  audioPath='shared/'+song.id+'-'+Date.now()+'.audio';
-  const {error:uploadError}=await cloud.storage.from('karaoke-audio').upload(audioPath,song.audio,{upsert:false,contentType:song.audio.type||'audio/mpeg'});
+ if(song.audio){
+  audioPath=currentUser.id+'/'+song.id+'.audio';
+  const {error:uploadError}=await cloud.storage.from('karaoke-audio').upload(audioPath,song.audio,{upsert:true,contentType:song.audio.type||'audio/mpeg'});
   if(uploadError)throw uploadError;
  }
- const row={id:song.id,user_id:null,title:song.title,artist:song.artist||'',lyrics:song.lyrics||[],timings:song.timings||[],audio_path:audioPath,updated_at:new Date(song.updatedAt||Date.now()).toISOString()};
+ const row={id:song.id,user_id:currentUser.id,title:song.title,artist:song.artist||'',lyrics:song.lyrics||[],timings:song.timings||[],audio_path:audioPath,updated_at:new Date(song.updatedAt||Date.now()).toISOString()};
  const {error}=await cloud.from('karaoke_songs').upsert(row,{onConflict:'id'});
  if(error)throw error;
  song.audioPath=audioPath;song.updatedAt=Date.now();await putSong(song);
 }
 async function syncSongs(){
- if(!cloud){cloudMessage('לא נטענה ספריית החיבור. בדוק חיבור לאינטרנט.');return}
- if(syncing)return;syncing=true;$('syncBtn').disabled=true;cloudMessage('מסנכרן את ספריית השירים המשותפת…');
- let missingAudio=0,migratedAudio=0;
+ if(!cloud){cloudMessage('שירות הסנכרון לא נטען. בדוק חיבור לאינטרנט.');return}
+ if(!currentUser){cloudMessage('כדי להציג את השירים, התחבר תחילה עם כתובת האימייל שבה הם נשמרו.');return}
+ if(syncing)return;syncing=true;$('syncBtn').disabled=true;cloudMessage('מתחבר לספריית השירים האישית…');
  try{
-  const {data:remoteRows,error:remoteError}=await cloud.from('karaoke_songs').select('*').order('updated_at',{ascending:true});
-  if(remoteError)throw remoteError;
+  const {data:remoteRows,error}=await cloud.from('karaoke_songs').select('*').order('updated_at',{ascending:true});
+  if(error)throw error;
   const remoteById=new Map((remoteRows||[]).map(r=>[r.id,r]));
   for(const local of songs){
    const remote=remoteById.get(local.id);
-   // Migrate old private audio: use the local copy if present, otherwise download the old object first.
-   if(remote&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
-    let sourceAudio=local.audio||null;
-    if(!sourceAudio){
-     const {data:oldBlob,error:oldError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
-     if(oldError){missingAudio++;console.warn('Old audio unavailable for migration',remote.id,oldError);remoteById.delete(local.id);continue}
-     sourceAudio=oldBlob;
-    }
-    await uploadSongToCloud({...local,audio:sourceAudio,audioPath:null});
-    migratedAudio++;remoteById.delete(local.id);continue;
-   }
    const localTime=Number(local.updatedAt||0),remoteTime=remote?new Date(remote.updated_at).getTime():0;
    if(!remote||localTime>remoteTime){await uploadSongToCloud(local);remoteById.delete(local.id)}
    else{
     const updated={...local,title:remote.title,artist:remote.artist||'',lyrics:remote.lyrics||[],timings:remote.timings||[],audioPath:remote.audio_path||null,updatedAt:remoteTime};
-    if(remote.audio_path){
-     const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
-     if(downloadError){missingAudio++;console.warn('Audio unavailable for',remote.id,downloadError)}
-     else updated.audio=blob;
-    }
+    if(remote.audio_path){const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);if(downloadError)throw downloadError;updated.audio=blob}
     await putSong(updated);remoteById.delete(local.id);
    }
   }
   for(const remote of remoteById.values()){
    const imported={id:remote.id,title:remote.title,artist:remote.artist||'',lyrics:remote.lyrics||[],timings:remote.timings||[],audioPath:remote.audio_path||null,updatedAt:new Date(remote.updated_at).getTime(),audio:null};
-   if(remote.audio_path){
-    const {data:blob,error}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
-    if(error){missingAudio++;console.warn('Audio unavailable for',remote.id,error)}
-    else imported.audio=blob;
-   }
-   if(imported.audio&&remote.audio_path&&!remote.audio_path.startsWith('shared/')){
-    await uploadSongToCloud({...imported,audioPath:null});migratedAudio++;continue;
-   }
+   if(remote.audio_path){const {data:blob,error}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);if(error)throw error;imported.audio=blob}
    await putSong(imported);
   }
   songs=await allSongs();renderSongs();if(selectedId&&songs.some(s=>s.id===selectedId))selectSong(selectedId);
-  if(missingAudio)cloudMessage('הסנכרון הושלם, אך '+missingAudio+' קובצי שמע ישנים לא נגישים. פתח את האתר במכשיר המקורי שבו הועלו השירים כדי לנסות להעביר אותם.');
-  else cloudMessage('הסנכרון הושלם. '+songs.length+' שירים זמינים במכשיר הזה.'+(migratedAudio?' הועברו '+migratedAudio+' קובצי שמע ישנים לתיקייה המשותפת.':''));
- }catch(e){console.error(e);cloudMessage('הסנכרון נכשל: '+(e.message||'בדוק את הגדרות Supabase ואת החיבור לאינטרנט.'))}
+  cloudMessage('הסנכרון הושלם. נמצאו '+songs.length+' שירים בחשבון שלך.');
+ }catch(e){console.error(e);cloudMessage('הסנכרון נכשל: '+(e.message||'בדוק את הגדרות Supabase.'))}
  finally{syncing=false;$('syncBtn').disabled=false}
 }
+async function handleSession(session){
+ currentUser=session?.user||null;
+ if(currentUser){cloudMessage('מחובר כ־'+currentUser.email+' · טוען את השירים…');await syncSongs()}
+ else cloudMessage('לא מחובר. הזן את כתובת האימייל שבה נשמרו השירים ולחץ על שליחת קישור.');
+}
+$('loginBtn').onclick=async()=>{
+ const email=$('loginEmail').value.trim();
+ if(!email||!email.includes('@')){cloudMessage('הזן כתובת אימייל תקינה.');return}
+ if(!cloud){cloudMessage('שירות החיבור לא נטען.');return}
+ $('loginBtn').disabled=true;cloudMessage('שולח קישור התחברות למייל…');
+ const {error}=await cloud.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+ $('loginBtn').disabled=false;
+ cloudMessage(error?'שגיאה: '+error.message:'נשלח קישור למייל. פתח אותו באותו מכשיר שבו פתוח האתר.');
+};
 $('syncBtn').onclick=()=>syncSongs();
+$('logoutBtn').onclick=async()=>{if(cloud)await cloud.auth.signOut();currentUser=null;cloudMessage('התנתקת מהחשבון.')};
 function lines(){return (songs.find(s=>s.id===selectedId)?.lyrics||[]).filter(x=>x.trim())}
 function renderLyrics(){
  const ls=lines(), now=$('lineNow'), next=$('lineNext');
@@ -191,7 +182,7 @@ function start(){
 function pause(){playing=false;lyricPaused=false;clearTimeout(introTimer);$('songSplash').classList.remove('show');stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'}
 function renderSongs(){const box=$('songList');box.innerHTML='';if(!songs.length){box.innerHTML='<small>עדיין לא נשמרו שירים</small>';return}songs.forEach(s=>{const row=document.createElement('div');row.className='songitem';const b=document.createElement('button');b.textContent='🎵 '+s.title+(s.artist?' — '+s.artist:'');b.onclick=()=>selectSong(s.id);const del=document.createElement('button');del.textContent='✕';del.title='מחיקת שיר';del.style.cssText='flex:0;color:#b23b6c;font-size:18px';del.onclick=async()=>{if(confirm('למחוק את השיר?')){await deleteSong(s.id);if(selectedId===s.id){selectedId=null;pause();audio.removeAttribute('src');$('trackTitle').textContent='בחר שיר מהרשימה או הוסף שיר חדש';renderLyrics()}songs=await allSongs();renderSongs()}};row.append(b,del);box.append(row)})}
 function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.';$('fullPlayToggle').textContent='▶ / ⏸'}
-$('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null,audioPath:file?null:(old?.audioPath||null),timings:old?.timings||[],updatedAt:Date.now()};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר במכשיר 💗';$('audioFile').value='';syncSongs()};
+$('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null,audioPath:file?null:(old?.audioPath||null),timings:old?.timings||[],updatedAt:Date.now()};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר במכשיר 💗';$('audioFile').value='';if(currentUser)syncSongs()};
 $('clearForm').onclick=()=>{$('songTitle').value='';$('artist').value='';$('lyrics').value='';$('audioFile').value='';$('saveStatus').textContent=''};
 $('playBtn').onclick=()=>playing?pause():start();
 $('nextBtn').onclick=()=>{if(lineIndex<lines().length-1){lineIndex++;wordIndex=0;renderLyrics();if(playing)scheduleWord()}};
@@ -260,6 +251,6 @@ $('faster').onclick=()=>changeSpeed(10);
 audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸'}startBeatTracking()};
 audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'};
 audio.onended=()=>pause();
-(async()=>{try{db=await openDB();songs=await allSongs();renderSongs();if(cloud){await syncSongs()}else cloudMessage('ספריית החיבור לא נטענה.')}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
+(async()=>{try{db=await openDB();songs=await allSongs();renderSongs();if(cloud){const {data:{session}}=await cloud.auth.getSession();await handleSession(session);cloud.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>handleSession(session),0)})}else cloudMessage('שירות החיבור לא נטען.')}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
 </script>
 </body></html>
