@@ -70,6 +70,18 @@ input[type=text],textarea{width:100%;border:1px solid #ffffff25;border-radius:11
 <div class="speed"><button class="btn" id="slower">−</button><input id="speed" type="range" min="40" max="240" step="5" value="100"><button class="btn" id="faster">+</button><strong><span id="speedValue">100</span> מילים בדקה</strong></div>
 </div>
 <audio id="audio" class="audio" controls></audio>
+<div style="margin-top:16px;padding:14px;border:1px solid #71d9ed55;border-radius:14px;background:#0b1125">
+ <h2 style="margin-bottom:8px">🎯 תזמון מדויק של המילים</h2>
+ <p class="hint">בחר שיר, לחץ על התחלה, הפעל את השיר ולחץ על „סמן מילה” בדיוק כשהמילה נשמעת. אפשר לבטל את הסימון האחרון ולשמור את התזמון.</p>
+ <div id="timingTarget" style="font-size:24px;font-weight:bold;text-align:center;padding:12px;color:var(--gold)">בחר שיר כדי להתחיל</div>
+ <div class="actions" style="justify-content:center">
+  <button class="btn primary" id="timingStart">התחל תזמון מחדש</button>
+  <button class="btn gold" id="timingMark" disabled>סמן מילה</button>
+  <button class="btn" id="timingUndo" disabled>בטל סימון אחרון</button>
+  <button class="btn" id="timingSave" disabled>שמור תזמון</button>
+ </div>
+ <div class="status" id="timingStatus">עדיין לא נוצר תזמון לשיר הזה.</div>
+</div>
 <p class="hint">הצביעה מתקדמת לפי קצב קריאה משוער. אפשר לשנות את המהירות תוך כדי השיר; היא תשפיע מיד על המילים הבאות.</p>
 <div class="status" id="playerStatus"></div>
 </section>
@@ -163,9 +175,35 @@ function renderLyrics(){
  $('fullNow').innerHTML=html;$('fullNext').textContent=ls[lineIndex+1]||'🎉 כל הכבוד! 🎉';
  $('lineCounter').textContent='שורה '+(lineIndex+1)+' מתוך '+ls.length;
 }
+function flatWords(){return lines().flatMap((line,lineNo)=>line.trim().split(/\\s+/).map((word,wordNo)=>({line:lineNo,word:wordNo,text:word})))}
+let timingDraft=[],timingCursor=0;
+function hasCompleteTiming(song=songs.find(x=>x.id===selectedId)){
+ const total=lines().reduce((n,line)=>n+line.trim().split(/\\s+/).length,0);
+ return !!song&&total>0&&Array.isArray(song.timings)&&song.timings.length===total;
+}
+function updateTimingPanel(){
+ const words=flatWords(),target=words[timingCursor];
+ $('timingTarget').textContent=target?'המילה הבאה: '+target.text:'כל המילים סומנו! אפשר לשמור.';
+ $('timingMark').disabled=!target;
+ $('timingUndo').disabled=!timingDraft.length;
+ $('timingSave').disabled=!timingDraft.length;
+ $('timingStatus').textContent=timingDraft.length+' מתוך '+words.length+' מילים סומנו.';
+}
+function applyTimedPosition(){
+ const song=songs.find(x=>x.id===selectedId);
+ if(!song||!hasCompleteTiming(song))return;
+ const t=audio.currentTime||0, words=flatWords(), marks=song.timings;
+ let active=-1;
+ for(let i=0;i<marks.length;i++){if(Number(marks[i].time)<=t)active=i;else break}
+ const pos=active<0?0:active, item=words[pos]||words[words.length-1];
+ if(!item)return;
+ lineIndex=item.line;wordIndex=item.word;
+ if(active>=0&&pos===words.length-1&&t>=Number(marks[pos].time)+1.5){wordIndex=words[pos].word+1}
+ renderLyrics();
+}
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function stopTicker(){if(ticker){clearTimeout(ticker);ticker=null}}
-function scheduleWord(){stopTicker();if(!playing||lyricPaused)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
+function scheduleWord(){if(hasCompleteTiming())return;stopTicker();if(!playing||lyricPaused)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
 function start(){
  if(!lines().length)return;
  lyricPaused=false;voiceStarted=false;voiceSince=0;lastVocalPulse=0;vocalIntervals=[];
@@ -173,13 +211,13 @@ function start(){
  showSongSplash();clearTimeout(introTimer);
  introTimer=setTimeout(()=>{
   $('songSplash').classList.remove('show');
-  if(audio.src){$('playerStatus').textContent='ממתין לזיהוי תחילת השירה…';if(audio.paused)audio.play().catch(()=>{})}
+  if(audio.src){if(hasCompleteTiming()){audio.currentTime=0;$('playerStatus').textContent='המילים מתקדמות לפי התזמון שנשמר.';audio.play().catch(()=>{})}else{$('playerStatus').textContent='ממתין לתחילת השיר…';if(audio.paused)audio.play().catch(()=>{})}}
   else {voiceStarted=true;scheduleWord()}
  },1800);
 }
 function pause(){playing=false;lyricPaused=false;clearTimeout(introTimer);$('songSplash').classList.remove('show');stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'}
 function renderSongs(){const box=$('songList');box.innerHTML='';if(!songs.length){box.innerHTML='<small>עדיין לא נשמרו שירים</small>';return}songs.forEach(s=>{const row=document.createElement('div');row.className='songitem';const b=document.createElement('button');b.textContent='🎵 '+s.title+(s.artist?' — '+s.artist:'');b.onclick=()=>selectSong(s.id);const del=document.createElement('button');del.textContent='✕';del.title='מחיקת שיר';del.style.cssText='flex:0;color:#b23b6c;font-size:18px';del.onclick=async()=>{if(confirm('למחוק את השיר?')){await deleteSong(s.id);if(selectedId===s.id){selectedId=null;pause();audio.removeAttribute('src');$('trackTitle').textContent='בחר שיר מהרשימה או הוסף שיר חדש';renderLyrics()}songs=await allSongs();renderSongs()}};row.append(b,del);box.append(row)})}
-function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.';$('fullPlayToggle').textContent='▶ / ⏸'}
+function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();timingDraft=Array.isArray(s.timings)?s.timings.map(x=>({...x})):[];timingCursor=timingDraft.length;updateTimingPanel();$('timingStatus').textContent=hasCompleteTiming(s)?'לשיר כבר נשמר תזמון מלא.':'עדיין אין תזמון מלא לשיר הזה.';$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.';$('fullPlayToggle').textContent='▶ / ⏸'}
 $('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null,audioPath:old?.audioPath||null,timings:old?.timings||[],updatedAt:Date.now()};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר במכשיר 💗';$('audioFile').value='';if(currentUser)syncSongs()};
 $('clearForm').onclick=()=>{$('songTitle').value='';$('artist').value='';$('lyrics').value='';$('audioFile').value='';$('saveStatus').textContent=''};
 $('playBtn').onclick=()=>playing?pause():start();
@@ -246,6 +284,32 @@ function drawVisualizer(){const canvas=$('visualizer');if(!canvas||!analyser)ret
 
 $('slower').onclick=()=>changeSpeed(-10);
 $('faster').onclick=()=>changeSpeed(10);
+$('timingStart').onclick=()=>{
+ const song=songs.find(x=>x.id===selectedId);
+ if(!song){$('timingStatus').textContent='קודם בחר שיר מהרשימה.';return}
+ pause();audio.currentTime=0;timingDraft=[];timingCursor=0;
+ $('timingStatus').textContent='התזמון אופס. הפעל את השיר ולחץ על „סמן מילה” בכל תחילת מילה.';
+ updateTimingPanel();$('timingMark').disabled=false;
+};
+$('timingMark').onclick=()=>{
+ const song=songs.find(x=>x.id===selectedId),words=flatWords(),item=words[timingCursor];
+ if(!song||!item)return;
+ if(!audio.src){$('timingStatus').textContent='לקובץ הזה אין שמע במכשיר. סנכרן או העלה את קובץ השמע.';return}
+ if(audio.paused){$('timingStatus').textContent='הפעל את השיר בנגן, ואז סמן את המילים בזמן שהן נשמעות.';return}
+ timingDraft.push({line:item.line,word:item.word,time:Number(audio.currentTime.toFixed(3))});
+ timingCursor++;updateTimingPanel();
+};
+$('timingUndo').onclick=()=>{if(timingDraft.length){timingDraft.pop();timingCursor=timingDraft.length;updateTimingPanel()}};
+$('timingSave').onclick=async()=>{
+ const song=songs.find(x=>x.id===selectedId),total=flatWords().length;
+ if(!song||timingDraft.length!==total){$('timingStatus').textContent='כדי לשמור, צריך לסמן את כל '+total+' המילים. כרגע סומנו '+timingDraft.length+'.';return}
+ song.timings=timingDraft.map(x=>({...x}));song.updatedAt=Date.now();await putSong(song);
+ if(currentUser){try{await uploadSongToCloud(song);cloudMessage('התזמון נשמר וסונכרן לענן.')}catch(e){$('timingStatus').textContent='נשמר במכשיר, אך הסנכרון לענן נכשל: '+e.message}}
+ $('timingStatus').textContent='התזמון נשמר! מעכשיו המילים יתקדמו לפי הזמנים שסימנת.';
+ songs=await allSongs();updateTimingPanel();
+};
+audio.ontimeupdate=()=>{if(hasCompleteTiming())applyTimedPosition()};
+audio.onseeked=()=>{if(hasCompleteTiming())applyTimedPosition()};
 audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸'}startBeatTracking()};
 audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'};
 audio.onended=()=>pause();
