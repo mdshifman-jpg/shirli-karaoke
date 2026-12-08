@@ -5,20 +5,33 @@
 <meta name="theme-color" content="#9d285d">
 <title>קריוקי לשרה 🎂</title>
 <style>
-:root{--pink:#e83e83;--deep:#7d174c;--gold:#ffd76a;--ink:#49213a;--muted:#8e647d}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 8%,#fff3b8 0 5%,transparent 22%),radial-gradient(circle at 90% 20%,#ffd2e4 0 7%,transparent 27%),linear-gradient(135deg,#fff8ed,#ffe4ef 55%,#fff0c9);padding:22px}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#e7a9c4 1.5px,transparent 1.5px);background-size:28px 28px}
-.wrap{max-width:1100px;margin:auto;position:relative}.hero{text-align:center;padding:12px 10px 24px}.crown{font-size:35px}.hero h1{font-size:clamp(32px,6vw,54px);margin:5px 0;color:var(--deep);text-shadow:0 2px white}.hero p{margin:0;color:#a24d75;font-size:17px}.layout{display:grid;grid-template-columns: minmax(280px,.85fr) minmax(0,1.5fr);gap:18px;align-items:start}.card{background:#ffffffdf;border:1px solid #f5c4d8;border-radius:24px;padding:20px;box-shadow:0 12px 35px #9c3b6520;backdrop-filter:blur(8px)}h2{margin:0 0 16px;color:var(--deep);font-size:21px}.field{display:grid;gap:6px;margin-bottom:12px}label{font-weight:bold;font-size:14px}input[type=text],textarea{width:100%;border:1px solid #e8bfd0;border-radius:12px;padding:12px;font:inherit;color:var(--ink);background:#fffafd;outline:none}input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e83e831a}textarea{min-height:150px;resize:vertical;line-height:1.7}.file{width:100%;padding:10px;border:1px dashed #dfa1bd;border-radius:12px;background:#fff8fc}.btn{border:0;border-radius:13px;padding:11px 16px;font-weight:bold;font-size:15px;cursor:pointer;background:#f8e1ec;color:var(--deep);transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(.98)}.primary{background:linear-gradient(135deg,#ef5b99,#c52b70);color:white;box-shadow:0 5px 14px #d13a7b35}.gold{background:linear-gradient(135deg,#ffe38a,#f5bd43);color:#70451b}.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}.songlist{display:grid;gap:8px;margin-top:14px}.songitem{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #f1d3e0;background:#fff8fc;border-radius:12px;padding:10px}.songitem button{border:0;background:none;text-align:right;color:var(--deep);font-weight:bold;cursor:pointer;flex:1}.songitem small{color:var(--muted)}.stage{background:linear-gradient(145deg,#54143f,#8d245e 58%,#b83a78);color:white;border-radius:22px;padding:20px;min-height:320px;position:relative;overflow:hidden;box-shadow:inset 0 0 40px #310c2a55}.stage:before,.stage:after{content:"✦";position:absolute;color:#ffdf81;font-size:34px;opacity:.8}.stage:before{top:12px;left:18px}.stage:after{bottom:12px;right:18px}.stagehead{text-align:center;color:#ffdf9a;font-size:13px;letter-spacing:1px;margin-bottom:22px}.lyric{font-size:clamp(25px,4vw,43px);font-weight:bold;line-height:1.55;text-align:center;min-height:78px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.24em;padding:5px 4px}.lyric.next{font-size:clamp(19px,3vw,28px);color:#e8bfd5;opacity:.85;min-height:60px}.word{transition:color .12s,text-shadow .12s}.word.done{color:#ffe17b;text-shadow:0 0 15px #ffd76a66}.word.current{color:white;text-shadow:0 0 14px #fff,0 0 26px #ffb5d2}.empty{color:#f2cbdc;font-size:20px;font-weight:normal}.stagefoot{text-align:center;color:#f4cbdc;font-size:13px;margin-top:14px}.playerbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}.playerbar .btn{min-width:46px}.speed{display:flex;align-items:center;gap:10px;flex:1;min-width:210px;background:#fff5fa;border:1px solid #f3d0df;border-radius:14px;padding:8px 12px}.speed input{width:100%;accent-color:var(--pink)}.speed strong{white-space:nowrap;color:var(--deep);font-size:14px}.audio{width:100%;margin-top:12px;accent-color:var(--pink)}.tracktitle{font-weight:bold;color:var(--deep);margin-bottom:12px}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}.footer{text-align:center;color:#a65b7c;padding:20px 0 5px;font-size:13px}
-@media(max-width:760px){body{padding:12px}.layout{grid-template-columns:1fr}.card{padding:16px}.stage{min-height:290px}.hero{padding-bottom:16px}}
+:root{--gold:#f4d58a;--cyan:#71d9ed;--violet:#8e78ff;--ink:#f5f2ff;--muted:#b8b4d2}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--ink);background:radial-gradient(ellipse at 15% 12%,#282653 0,transparent 34%),radial-gradient(ellipse at 85% 80%,#142d4c 0,transparent 36%),linear-gradient(135deg,#070918,#11132c 55%,#080d1c);padding:22px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:42px 42px}
+.wrap{max-width:1160px;margin:auto;position:relative}.hero{text-align:center;padding:12px 10px 25px}.crown{font-size:30px;filter:drop-shadow(0 0 12px #f4d58a88)}.hero h1{font-size:clamp(34px,6vw,58px);margin:7px 0;color:#fff;text-shadow:0 0 28px #8e78ff55}.hero p{margin:0;color:#bfc9e8;font-size:16px}
+.layout{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.5fr);gap:18px;align-items:start}.card{background:linear-gradient(145deg,#171a35ed,#10172bea);border:1px solid #ffffff20;border-radius:22px;padding:20px;box-shadow:0 18px 55px #0007,inset 0 1px #ffffff0c;backdrop-filter:blur(12px)}
+h2{margin:0 0 16px;color:#e8ddff;font-size:20px}.field{display:grid;gap:6px;margin-bottom:12px}label{font-weight:bold;font-size:14px;color:#c9c9e5}
+input[type=text],textarea{width:100%;border:1px solid #ffffff25;border-radius:11px;padding:12px;font:inherit;color:#fff;background:#090f22;outline:none}input:focus,textarea:focus{border-color:var(--cyan)}textarea{min-height:150px;resize:vertical;line-height:1.7}.file{width:100%;padding:10px;border:1px dashed #7f86ad;border-radius:11px;background:#0b1125;color:#d7d9ee}
+.btn{border:1px solid #ffffff20;border-radius:11px;padding:10px 15px;font-weight:bold;font-size:14px;cursor:pointer;background:linear-gradient(135deg,#242a4a,#171c36);color:#e9eaff;transition:.18s}.btn:hover{transform:translateY(-2px);border-color:#71d9ed88}.primary{background:linear-gradient(135deg,#7567d9,#3b80a8);color:#fff}.gold{background:linear-gradient(135deg,#f4d58a,#b98b43);color:#211b2a;border:0}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:#a8afce;line-height:1.6;margin:8px 0}.songlist{display:grid;gap:8px;margin-top:14px}.songitem{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #ffffff18;background:#0b1125;border-radius:11px;padding:10px}.songitem button{border:0;background:none;text-align:right;color:#e8eaff;font-weight:bold;cursor:pointer;flex:1}
+.stage{background:radial-gradient(ellipse at 50% 0%,#333b72 0,#1b2045 38%,#090e20 100%);color:white;border:1px solid #ffffff22;border-radius:20px;padding:22px;min-height:330px;position:relative;overflow:hidden;box-shadow:inset 0 0 60px #050817aa,0 15px 40px #0005}
+.stage:before,.stage:after{content:"✦";position:absolute;color:var(--gold);font-size:25px;opacity:.8;text-shadow:0 0 16px #f4d58a;pointer-events:none}.stage:before{top:14px;left:18px}.stage:after{bottom:12px;right:18px}
+.stagehead{text-align:center;color:var(--gold);font-size:12px;letter-spacing:2px;margin-bottom:24px}.lyric{font-size:clamp(25px,4vw,44px);font-weight:bold;line-height:1.55;text-align:center;min-height:78px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.24em;padding:5px 4px}.lyric.next{font-size:clamp(19px,3vw,28px);color:#aeb8dc;opacity:.9;min-height:60px}
+.word{transition:color .12s,text-shadow .12s}.word.done{color:var(--gold);text-shadow:0 0 17px #f4d58a66}.word.current{color:#fff;text-shadow:0 0 14px #fff,0 0 28px #71d9ed88}.empty{color:#b9c2e1;font-size:20px;font-weight:normal}.stagefoot{text-align:center;color:#aeb8dc;font-size:12px;margin-top:14px}
+.playerbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}.playerbar .btn{min-width:44px}.speed{display:flex;align-items:center;gap:10px;flex:1;min-width:210px;background:#10172b;border:1px solid #ffffff20;border-radius:12px;padding:8px 12px}.speed input{width:100%;accent-color:var(--cyan)}.speed strong{white-space:nowrap;color:#d9def7;font-size:13px}.audio{width:100%;margin-top:12px;accent-color:var(--cyan)}.tracktitle{font-weight:bold;color:#e8ddff;margin-bottom:12px}.status{font-size:12px;color:#a8afce;margin-top:8px;min-height:18px}.footer{text-align:center;color:#8994bd;padding:20px 0 5px;font-size:12px}
+#karaokeFull{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 0%,#28335e,#11162f 52%,#050814 100%);color:white;align-items:center;justify-content:center;padding:5vw;overflow:hidden}
+#karaokeFull.active{display:flex}.fullLyrics{width:min(1100px,90vw);text-align:center;position:relative;z-index:2}
+.fullBrand{color:var(--gold);font-size:clamp(15px,2vw,22px);letter-spacing:3px;margin-bottom:6vh}.fullLine{font-size:clamp(34px,6vw,78px);font-weight:bold;line-height:1.5;min-height:1.5em;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.25em;text-shadow:0 5px 30px #0008}.fullLine.next{font-size:clamp(24px,4vw,48px);color:#aeb8dc;opacity:.9;margin-top:3vh}
+.fullControls{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:center;padding:11px 9px;background:#111a30bb;border:1px solid #ffffff30;border-radius:15px;font-size:12px;z-index:5;backdrop-filter:blur(12px)}
+.fullControls button,.fullExit{border:1px solid #ffffff22;border-radius:9px;padding:8px 12px;background:linear-gradient(135deg,#f4d58a,#b98b43);color:#241d2b;font-size:18px;font-weight:bold;cursor:pointer}.fullExit{position:fixed;left:18px;top:18px;font-size:13px;z-index:7;background:#18213b;color:#e9eaff}
+.fullHint{color:#aeb8dc;font-size:13px;margin-top:5vh}.pauseNotice{display:none;color:var(--gold);font-size:17px;font-weight:bold;margin-top:18px}.pauseNotice.show{display:block}
+#visualizer{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);width:min(580px,60vw);height:74px;z-index:1;opacity:.9}
+.fullNav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;z-index:6;background:#111a30bb;border:1px solid #ffffff2b;padding:9px 14px;border-radius:16px;backdrop-filter:blur(12px)}
+.fullNav button{border:1px solid #ffffff22;border-radius:10px;padding:9px 14px;background:linear-gradient(135deg,#293354,#171f39);color:#fff;font-size:14px;font-weight:bold;cursor:pointer}.fullNav .navPlay{background:linear-gradient(135deg,#7567d9,#3b80a8)}
+.songSplash{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;text-align:center;background:#060a18ef;backdrop-filter:blur(14px);padding:24px}.songSplash.show{display:flex;animation:splashIn .35s ease-out}.splashInner{animation:splashZoom 1.5s ease both}.splashKicker{color:var(--gold);letter-spacing:4px;font-size:14px;margin-bottom:18px}.splashTitle{font-size:clamp(36px,7vw,86px);font-weight:bold;color:#fff;text-shadow:0 0 35px #8e78ff88}.splashArtist{font-size:clamp(16px,2vw,24px);color:#b9c7e8;margin-top:14px}
+#karaokeFull.beat{animation:beatGlow .45s ease-out}@keyframes beatGlow{0%{box-shadow:inset 0 0 100px #71d9ed44}100%{box-shadow:inset 0 0 0 transparent}}@keyframes splashIn{from{opacity:0}to{opacity:1}}@keyframes splashZoom{0%{transform:scale(.78);opacity:0;filter:blur(8px)}35%{opacity:1;filter:blur(0)}100%{transform:scale(1);opacity:1}}
+@media(max-width:760px){body{padding:12px}.layout{grid-template-columns:1fr}.card{padding:16px}.stage{min-height:290px}.hero{padding-bottom:16px}.fullNav{bottom:10px;gap:5px;padding:7px}.fullNav button{padding:8px 10px;font-size:12px}#visualizer{bottom:70px;width:75vw}.fullControls{right:7px;padding:7px 5px}.fullExit{left:8px;top:8px}}
 
-#karaokeFull{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(circle at 50% 0%,#a83a70,#4b123d 68%,#21091f);color:white;align-items:center;justify-content:center;padding:5vw}
-#karaokeFull.active{display:flex}.fullLyrics{width:min(1100px,90vw);text-align:center}
-.fullBrand{color:#ffdf91;font-size:clamp(16px,2vw,24px);margin-bottom:7vh}
-.fullLine{font-size:clamp(32px,6vw,76px);font-weight:bold;line-height:1.5;min-height:1.5em;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.25em}
-.fullLine.next{font-size:clamp(23px,4vw,48px);color:#e8b9d0;opacity:.85;margin-top:3vh}
-.fullControls{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:center;padding:10px 8px;background:#ffffff20;border:1px solid #ffffff44;border-radius:15px;font-size:12px}
-.fullControls button,.fullExit{border:0;border-radius:9px;padding:8px 12px;background:#ffe18b;color:#57203e;font-size:18px;font-weight:bold;cursor:pointer}
-.fullExit{position:fixed;left:16px;top:16px;font-size:13px}.fullHint{color:#f3c9dd;font-size:13px;margin-top:6vh}.pauseNotice{display:none;color:#ffe18b;font-size:17px;font-weight:bold;margin-top:18px}.pauseNotice.show{display:block}
 </style>
 </head>
 <body>
@@ -57,14 +70,16 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;ba
 </div>
 <div id="karaokeFull">
 <button class="fullExit" id="exitFull">✕ יציאה · Esc</button>
-<div class="fullLyrics"><div class="fullBrand">✧ יום הולדת שמח לשרה ✧</div><div class="fullLine" id="fullNow">המילים יופיעו כאן</div><div class="fullLine next" id="fullNext">השורה הבאה</div><div class="fullHint">חיצים ↑ ↓ לשינוי מהירות הצביעה · Enter לעצירה והמשך המילים</div><div class="pauseNotice" id="pauseNotice">⏸ המילים מושהות — לחצו Enter להמשך</div></div>
+<canvas id="visualizer"></canvas><div class="fullLyrics"><div class="fullBrand">✧ יום הולדת שמח לשרה ✧</div><div class="fullLine" id="fullNow">המילים יופיעו כאן</div><div class="fullLine next" id="fullNext">השורה הבאה</div><div class="fullHint">חיצים ↑ ↓ לשינוי מהירות הצביעה · Enter לעצירה והמשך המילים</div><div class="pauseNotice" id="pauseNotice">⏸ המילים מושהות — לחצו Enter להמשך</div></div>
+<div class="songSplash" id="songSplash"><div class="splashInner"><div class="splashKicker">✧ NOW PLAYING ✧</div><div class="splashTitle" id="splashTitle">שם השיר</div><div class="splashArtist" id="splashArtist"></div></div></div>
+<div class="fullNav"><button id="fullPrevSong">⏮ שיר קודם</button><button class="navPlay" id="fullPlayToggle">▶ / ⏸</button><button id="fullNextSong">שיר הבא ⏭</button></div>
 <div class="fullControls"><strong>מהירות</strong><button id="fullUp">↑</button><strong><span id="fullSpeed">100</span><br>מילים בדקה</strong><button id="fullDown">↓</button></div>
 </div>
 <div class="footer">💖 ערב שכולו שמחה, מוזיקה ואהבה לשרה 💖</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, lyricPaused=false, audioUrl=null, audioCtx=null, analyser=null, beatFrame=null, lastOnset=0, beatIntervals=[], lastLevel=0;
+let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, lyricPaused=false, audioUrl=null, audioCtx=null, analyser=null, beatFrame=null, lastOnset=0, beatIntervals=[], lastLevel=0, introTimer=null, visualizerCtx=null, vizData=null;
 const audio=$('audio');
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SarahKaraokeDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function allSongs(){return new Promise((resolve,reject)=>{const r=db.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
@@ -84,10 +99,19 @@ function renderLyrics(){
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function stopTicker(){if(ticker){clearTimeout(ticker);ticker=null}}
 function scheduleWord(){stopTicker();if(!playing||lyricPaused)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
-function start(){if(!lines().length)return;lyricPaused=false;$("pauseNotice").classList.remove("show");playing=true;startBeatTracking();$('playBtn').textContent='⏸ השהה';if(audio.src&&audio.paused)audio.play().catch(()=>{});scheduleWord()}
-function pause(){playing=false;lyricPaused=false;stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן'}
+function start(){
+ if(!lines().length)return;
+ lyricPaused=false;$("pauseNotice").classList.remove("show");playing=true;$('playBtn').textContent='⏸ השהה';
+ showSongSplash();clearTimeout(introTimer);
+ introTimer=setTimeout(()=>{
+  $('songSplash').classList.remove('show');
+  if(audio.src&&audio.paused)audio.play().catch(()=>{});
+  startBeatTracking();scheduleWord();
+ },1800);
+}
+function pause(){playing=false;lyricPaused=false;clearTimeout(introTimer);$('songSplash').classList.remove('show');stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'}
 function renderSongs(){const box=$('songList');box.innerHTML='';if(!songs.length){box.innerHTML='<small>עדיין לא נשמרו שירים</small>';return}songs.forEach(s=>{const row=document.createElement('div');row.className='songitem';const b=document.createElement('button');b.textContent='🎵 '+s.title+(s.artist?' — '+s.artist:'');b.onclick=()=>selectSong(s.id);const del=document.createElement('button');del.textContent='✕';del.title='מחיקת שיר';del.style.cssText='flex:0;color:#b23b6c;font-size:18px';del.onclick=async()=>{if(confirm('למחוק את השיר?')){await deleteSong(s.id);if(selectedId===s.id){selectedId=null;pause();audio.removeAttribute('src');$('trackTitle').textContent='בחר שיר מהרשימה או הוסף שיר חדש';renderLyrics()}songs=await allSongs();renderSongs()}};row.append(b,del);box.append(row)})}
-function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.'}
+function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.';$('fullPlayToggle').textContent='▶ / ⏸'}
 $('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר בהצלחה במכשיר הזה 💗';$('audioFile').value=''};
 $('clearForm').onclick=()=>{$('songTitle').value='';$('artist').value='';$('lyrics').value='';$('audioFile').value='';$('saveStatus').textContent=''};
 $('playBtn').onclick=()=>playing?pause():start();
@@ -108,7 +132,7 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowUp'){e.preventDefault();changeSpeed(10)}
  if(e.key==='ArrowDown'){e.preventDefault();changeSpeed(-10)}
  if(e.key==='Enter'){e.preventDefault();toggleLyricPause()}
- if(e.key==='Escape')closeFull()
+ if(e.key==='ArrowLeft'){e.preventDefault();moveSong(1)}if(e.key==='ArrowRight'){e.preventDefault();moveSong(-1)}if(e.key==='Escape')closeFull()
 });
 function toggleLyricPause(){
  if(!playing && !lyricPaused){lyricPaused=true;$('pauseNotice').classList.add('show');return}
@@ -123,7 +147,7 @@ function startBeatTracking(){
   audioCtx.resume();const data=new Uint8Array(analyser.frequencyBinCount);lastOnset=0;lastLevel=0;
   const scan=()=>{
    if(!playing||audio.paused){beatFrame=null;return}
-   analyser.getByteFrequencyData(data);let energy=0;for(let i=2;i<data.length/2;i++)energy+=data[i];energy/=data.length/2;
+   analyser.getByteFrequencyData(data);drawVisualizer();let energy=0;for(let i=2;i<data.length/2;i++)energy+=data[i];energy/=data.length/2;
    const now=performance.now(), rising=energy>lastLevel*1.22&&energy>18;
    if(rising&&now-lastOnset>260){
     if(lastOnset){const gap=(now-lastOnset)/1000;if(gap>=.33&&gap<=1.2){beatIntervals.push(gap);if(beatIntervals.length>6)beatIntervals.shift();const avg=beatIntervals.reduce((a,b)=>a+b,0)/beatIntervals.length;const bpm=Math.max(50,Math.min(180,60/avg));const target=Math.max(50,Math.min(180,Math.round(bpm)));const current=Number($('speed').value);setSpeed(Math.round(current*.75+target*.25))}}
@@ -135,11 +159,15 @@ function startBeatTracking(){
  }catch(err){$('playerStatus').textContent='לא ניתן לנתח את קצב המנגינה בדפדפן הזה; אפשר לכוון ידנית.'}
 }
 function stopBeatTracking(){if(beatFrame)cancelAnimationFrame(beatFrame);beatFrame=null;}
+function showSongSplash(){const s=songs.find(x=>x.id===selectedId);if(!s)return;$('splashTitle').textContent=s.title;$('splashArtist').textContent=s.artist||'שרים לשרה באהבה';$('songSplash').classList.remove('show');void $('songSplash').offsetWidth;$('songSplash').classList.add('show')}
+function moveSong(direction){if(!songs.length)return;let i=songs.findIndex(s=>s.id===selectedId);i=(i+direction+songs.length)%songs.length;selectSong(songs[i].id);if($('karaokeFull').classList.contains('active'))start()}
+$('fullPrevSong').onclick=()=>moveSong(-1);$('fullNextSong').onclick=()=>moveSong(1);$('fullPlayToggle').onclick=()=>playing?pause():start();
+function drawVisualizer(){const canvas=$('visualizer');if(!canvas||!analyser)return;if(!visualizerCtx){visualizerCtx=canvas.getContext('2d');vizData=new Uint8Array(analyser.frequencyBinCount)}const ratio=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio)){canvas.width=Math.floor(w*ratio);canvas.height=Math.floor(h*ratio)}visualizerCtx.setTransform(ratio,0,0,ratio,0,0);visualizerCtx.clearRect(0,0,w,h);analyser.getByteFrequencyData(vizData);const bars=48,gap=4,bw=(w-gap*(bars-1))/bars;for(let i=0;i<bars;i++){const val=vizData[Math.floor(i*vizData.length/bars)]/255,bh=Math.max(3,val*h*.9),grad=visualizerCtx.createLinearGradient(0,h-bh,0,h);grad.addColorStop(0,'#f4d58a');grad.addColorStop(.5,'#71d9ed');grad.addColorStop(1,'#8e78ff');visualizerCtx.fillStyle=grad;visualizerCtx.shadowBlur=12;visualizerCtx.shadowColor='#71d9ed88';visualizerCtx.beginPath();visualizerCtx.roundRect(i*(bw+gap),h-bh,bw,bh,4);visualizerCtx.fill()}}
 
 $('slower').onclick=()=>changeSpeed(-10);
 $('faster').onclick=()=>changeSpeed(10);
-audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';startBeatTracking();scheduleWord()}};
-audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן'};
+audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸';startBeatTracking();scheduleWord()}};
+audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'};
 audio.onended=()=>pause();
 (async()=>{try{db=await openDB();songs=await allSongs();renderSongs()}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
 </script>
