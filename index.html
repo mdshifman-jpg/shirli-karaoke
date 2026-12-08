@@ -1,64 +1,90 @@
 <!doctype html>
 <html lang="he" dir="rtl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>קריוקי</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      color: #fff;
-      font-family: Arial, sans-serif;
-      background:
-        radial-gradient(circle at 18% 22%, rgba(117, 75, 255, .42), transparent 30%),
-        radial-gradient(circle at 82% 78%, rgba(0, 196, 255, .22), transparent 32%),
-        linear-gradient(135deg, #090b20 0%, #17113d 52%, #080d24 100%);
-    }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: .35;
-      background-image: radial-gradient(#fff 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: linear-gradient(to bottom, black, transparent 90%);
-    }
-    main {
-      position: relative;
-      text-align: center;
-      padding: 48px 28px;
-    }
-    .mark {
-      width: 76px;
-      height: 76px;
-      margin: 0 auto 24px;
-      display: grid;
-      place-items: center;
-      border-radius: 24px;
-      font-size: 36px;
-      background: linear-gradient(135deg, #8b5cf6, #22d3ee);
-      box-shadow: 0 12px 45px rgba(91, 75, 255, .4);
-    }
-    h1 { margin: 0; font-size: clamp(42px, 8vw, 76px); letter-spacing: -2px; }
-    p { margin: 14px 0 0; color: #c7c9e8; font-size: 18px; }
-    .line {
-      width: 76px; height: 4px; margin: 28px auto 0;
-      border-radius: 10px; background: linear-gradient(90deg, #a78bfa, #67e8f9);
-    }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#9d285d">
+<title>קריוקי לשרה 🎂</title>
+<style>
+:root{--pink:#e83e83;--deep:#7d174c;--gold:#ffd76a;--ink:#49213a;--muted:#8e647d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Arial,sans-serif;color:var(--ink);background:radial-gradient(circle at 12% 8%,#fff3b8 0 5%,transparent 22%),radial-gradient(circle at 90% 20%,#ffd2e4 0 7%,transparent 27%),linear-gradient(135deg,#fff8ed,#ffe4ef 55%,#fff0c9);padding:22px}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#e7a9c4 1.5px,transparent 1.5px);background-size:28px 28px}
+.wrap{max-width:1100px;margin:auto;position:relative}.hero{text-align:center;padding:12px 10px 24px}.crown{font-size:35px}.hero h1{font-size:clamp(32px,6vw,54px);margin:5px 0;color:var(--deep);text-shadow:0 2px white}.hero p{margin:0;color:#a24d75;font-size:17px}.layout{display:grid;grid-template-columns: minmax(280px,.85fr) minmax(0,1.5fr);gap:18px;align-items:start}.card{background:#ffffffdf;border:1px solid #f5c4d8;border-radius:24px;padding:20px;box-shadow:0 12px 35px #9c3b6520;backdrop-filter:blur(8px)}h2{margin:0 0 16px;color:var(--deep);font-size:21px}.field{display:grid;gap:6px;margin-bottom:12px}label{font-weight:bold;font-size:14px}input[type=text],textarea{width:100%;border:1px solid #e8bfd0;border-radius:12px;padding:12px;font:inherit;color:var(--ink);background:#fffafd;outline:none}input:focus,textarea:focus{border-color:var(--pink);box-shadow:0 0 0 3px #e83e831a}textarea{min-height:150px;resize:vertical;line-height:1.7}.file{width:100%;padding:10px;border:1px dashed #dfa1bd;border-radius:12px;background:#fff8fc}.btn{border:0;border-radius:13px;padding:11px 16px;font-weight:bold;font-size:15px;cursor:pointer;background:#f8e1ec;color:var(--deep);transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(.98)}.primary{background:linear-gradient(135deg,#ef5b99,#c52b70);color:white;box-shadow:0 5px 14px #d13a7b35}.gold{background:linear-gradient(135deg,#ffe38a,#f5bd43);color:#70451b}.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}.songlist{display:grid;gap:8px;margin-top:14px}.songitem{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #f1d3e0;background:#fff8fc;border-radius:12px;padding:10px}.songitem button{border:0;background:none;text-align:right;color:var(--deep);font-weight:bold;cursor:pointer;flex:1}.songitem small{color:var(--muted)}.stage{background:linear-gradient(145deg,#54143f,#8d245e 58%,#b83a78);color:white;border-radius:22px;padding:20px;min-height:320px;position:relative;overflow:hidden;box-shadow:inset 0 0 40px #310c2a55}.stage:before,.stage:after{content:"✦";position:absolute;color:#ffdf81;font-size:34px;opacity:.8}.stage:before{top:12px;left:18px}.stage:after{bottom:12px;right:18px}.stagehead{text-align:center;color:#ffdf9a;font-size:13px;letter-spacing:1px;margin-bottom:22px}.lyric{font-size:clamp(25px,4vw,43px);font-weight:bold;line-height:1.55;text-align:center;min-height:78px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.24em;padding:5px 4px}.lyric.next{font-size:clamp(19px,3vw,28px);color:#e8bfd5;opacity:.85;min-height:60px}.word{transition:color .12s,text-shadow .12s}.word.done{color:#ffe17b;text-shadow:0 0 15px #ffd76a66}.word.current{color:white;text-shadow:0 0 14px #fff,0 0 26px #ffb5d2}.empty{color:#f2cbdc;font-size:20px;font-weight:normal}.stagefoot{text-align:center;color:#f4cbdc;font-size:13px;margin-top:14px}.playerbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:15px}.playerbar .btn{min-width:46px}.speed{display:flex;align-items:center;gap:10px;flex:1;min-width:210px;background:#fff5fa;border:1px solid #f3d0df;border-radius:14px;padding:8px 12px}.speed input{width:100%;accent-color:var(--pink)}.speed strong{white-space:nowrap;color:var(--deep);font-size:14px}.audio{width:100%;margin-top:12px;accent-color:var(--pink)}.tracktitle{font-weight:bold;color:var(--deep);margin-bottom:12px}.status{font-size:12px;color:var(--muted);margin-top:8px;min-height:18px}.footer{text-align:center;color:#a65b7c;padding:20px 0 5px;font-size:13px}
+@media(max-width:760px){body{padding:12px}.layout{grid-template-columns:1fr}.card{padding:16px}.stage{min-height:290px}.hero{padding-bottom:16px}}
+</style>
 </head>
 <body>
-  <main>
-    <div class="mark" aria-hidden="true">♫</div>
-    <h1>קריוקי</h1>
-    <p>האתר החדש שלנו מתחיל כאן</p>
-    <div class="line"></div>
-  </main>
-</body>
-</html>
+<div class="wrap">
+<header class="hero"><div class="crown">👑 🎈 🎂 🎈 👑</div><h1>יום הולדת שמח לשרה!</h1><p>שרים, שמחים וחוגגים מכל הלב 💗</p></header>
+<div class="layout">
+<section class="card">
+<h2>🎵 הכנת שיר</h2>
+<div class="field"><label for="songTitle">שם השיר</label><input id="songTitle" type="text" placeholder="לדוגמה: שיר יום הולדת"></div>
+<div class="field"><label for="artist">מבצע / הקדשה</label><input id="artist" type="text" placeholder="שם המבצע"></div>
+<div class="field"><label for="audioFile">קובץ שיר או פלייבק</label><input class="file" id="audioFile" type="file" accept="audio/*"></div>
+<div class="field"><label for="lyrics">מילות השיר – כל שורה בשורה נפרדת</label><textarea id="lyrics" placeholder="שרה היקרה, היום כולנו כאן&#10;שרים לך מכל הלב..."></textarea></div>
+<div class="actions"><button class="btn primary" id="saveSong">שמור שיר</button><button class="btn" id="clearForm">נקה</button></div>
+<p class="hint">השירים נשמרים במכשיר ובדפדפן הזה בלבד. מומלץ לשמור גיבוי של קובצי המקור.</p>
+<div class="status" id="saveStatus"></div>
+<h2 style="margin-top:22px">📚 השירים שלי</h2><div class="songlist" id="songList"><small>עדיין לא נשמרו שירים</small></div>
+</section>
+<section class="card">
+<h2>✨ מצב קריוקי</h2><div class="tracktitle" id="trackTitle">בחר שיר מהרשימה או הוסף שיר חדש</div>
+<div class="stage">
+<div class="stagehead">✧ שרים לשרה באהבה ✧</div>
+<div class="lyric" id="lineNow"><span class="empty">השורה הראשונה תופיע כאן</span></div>
+<div class="lyric next" id="lineNext"><span class="empty">והשורה הבאה כאן</span></div>
+<div class="stagefoot" id="lineCounter">מוכנים להתחיל? 🎤</div>
+</div>
+<div class="playerbar">
+<button class="btn primary" id="playBtn">▶ נגן</button><button class="btn" id="prevBtn" title="שורה קודמת">⏮</button><button class="btn" id="nextBtn" title="שורה הבאה">⏭</button><button class="btn gold" id="restartBtn">↺ מהתחלה</button>
+</div>
+<div class="playerbar">
+<div class="speed"><button class="btn" id="slower">−</button><input id="speed" type="range" min="40" max="240" step="5" value="100"><button class="btn" id="faster">+</button><strong><span id="speedValue">100</span> מילים בדקה</strong></div>
+</div>
+<audio id="audio" class="audio" controls></audio>
+<p class="hint">הצביעה מתקדמת לפי קצב קריאה משוער. אפשר לשנות את המהירות תוך כדי השיר; היא תשפיע מיד על המילים הבאות.</p>
+<div class="status" id="playerStatus"></div>
+</section>
+</div>
+<div class="footer">💖 ערב שכולו שמחה, מוזיקה ואהבה לשרה 💖</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, audioUrl=null;
+const audio=$('audio');
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SarahKaraokeDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function allSongs(){return new Promise((resolve,reject)=>{const r=db.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
+function putSong(song){return new Promise((resolve,reject)=>{const r=db.transaction('songs','readwrite').objectStore('songs').put(song);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function deleteSong(id){return new Promise((resolve,reject)=>{const r=db.transaction('songs','readwrite').objectStore('songs').delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error)})}
+function lines(){return (songs.find(s=>s.id===selectedId)?.lyrics||[]).filter(x=>x.trim())}
+function renderLyrics(){
+ const ls=lines(), now=$('lineNow'), next=$('lineNext');
+ if(!ls.length){now.innerHTML='<span class="empty">השורה הראשונה תופיע כאן</span>';next.innerHTML='<span class="empty">והשורה הבאה כאן</span>';$('lineCounter').textContent='מוכנים להתחיל? 🎤';return}
+ lineIndex=Math.max(0,Math.min(lineIndex,ls.length-1));
+ const words=ls[lineIndex].trim().split(/\s+/);
+ now.innerHTML=words.map((w,i)=>'<span class="word '+(i<wordIndex?'done':i===wordIndex?'current':'')+'">'+escapeHtml(w)+'</span>').join('');
+ next.textContent=ls[lineIndex+1]||'🎉 כל הכבוד! 🎉';
+ $('lineCounter').textContent='שורה '+(lineIndex+1)+' מתוך '+ls.length;
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stopTicker(){if(ticker){clearTimeout(ticker);ticker=null}}
+function scheduleWord(){stopTicker();if(!playing)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
+function start(){if(!lines().length)return;playing=true;$('playBtn').textContent='⏸ השהה';if(audio.src&&audio.paused)audio.play().catch(()=>{});scheduleWord()}
+function pause(){playing=false;stopTicker();audio.pause();$('playBtn').textContent='▶ נגן'}
+function renderSongs(){const box=$('songList');box.innerHTML='';if(!songs.length){box.innerHTML='<small>עדיין לא נשמרו שירים</small>';return}songs.forEach(s=>{const row=document.createElement('div');row.className='songitem';const b=document.createElement('button');b.textContent='🎵 '+s.title+(s.artist?' — '+s.artist:'');b.onclick=()=>selectSong(s.id);const del=document.createElement('button');del.textContent='✕';del.title='מחיקת שיר';del.style.cssText='flex:0;color:#b23b6c;font-size:18px';del.onclick=async()=>{if(confirm('למחוק את השיר?')){await deleteSong(s.id);if(selectedId===s.id){selectedId=null;pause();audio.removeAttribute('src');$('trackTitle').textContent='בחר שיר מהרשימה או הוסף שיר חדש';renderLyrics()}songs=await allSongs();renderSongs()}};row.append(b,del);box.append(row)})}
+function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.'}
+$('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר בהצלחה במכשיר הזה 💗';$('audioFile').value=''};
+$('clearForm').onclick=()=>{$('songTitle').value='';$('artist').value='';$('lyrics').value='';$('audioFile').value='';$('saveStatus').textContent=''};
+$('playBtn').onclick=()=>playing?pause():start();
+$('nextBtn').onclick=()=>{if(lineIndex<lines().length-1){lineIndex++;wordIndex=0;renderLyrics();if(playing)scheduleWord()}};
+$('prevBtn').onclick=()=>{if(wordIndex>0)wordIndex=0;else lineIndex=Math.max(0,lineIndex-1);renderLyrics();if(playing)scheduleWord()};
+$('restartBtn').onclick=()=>{lineIndex=0;wordIndex=0;renderLyrics();if(audio.src){audio.currentTime=0}if(playing)scheduleWord()};
+$('speed').oninput=()=>{$('speedValue').textContent=$('speed').value;if(playing)scheduleWord()};
+$('slower').onclick=()=>{$('speed').value=Math.max(40,Number($('speed').value)-10);$('speed').oninput()};
+$('faster').onclick=()=>{$('speed').value=Math.min(240,Number($('speed').value)+10);$('speed').oninput()};
+audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';scheduleWord()}};
+audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();$('playBtn').textContent='▶ נגן'};
+audio.onended=()=>pause();
+(async()=>{try{db=await openDB();songs=await allSongs();renderSongs()}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
+</script>
+</body></html>
