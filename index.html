@@ -18,7 +18,7 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;ba
 .fullLine.next{font-size:clamp(23px,4vw,48px);color:#e8b9d0;opacity:.85;margin-top:3vh}
 .fullControls{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:grid;gap:8px;justify-items:center;padding:10px 8px;background:#ffffff20;border:1px solid #ffffff44;border-radius:15px;font-size:12px}
 .fullControls button,.fullExit{border:0;border-radius:9px;padding:8px 12px;background:#ffe18b;color:#57203e;font-size:18px;font-weight:bold;cursor:pointer}
-.fullExit{position:fixed;left:16px;top:16px;font-size:13px}.fullHint{color:#f3c9dd;font-size:13px;margin-top:6vh}
+.fullExit{position:fixed;left:16px;top:16px;font-size:13px}.fullHint{color:#f3c9dd;font-size:13px;margin-top:6vh}.pauseNotice{display:none;color:#ffe18b;font-size:17px;font-weight:bold;margin-top:18px}.pauseNotice.show{display:block}
 </style>
 </head>
 <body>
@@ -57,14 +57,14 @@ body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;ba
 </div>
 <div id="karaokeFull">
 <button class="fullExit" id="exitFull">✕ יציאה · Esc</button>
-<div class="fullLyrics"><div class="fullBrand">✧ יום הולדת שמח לשרה ✧</div><div class="fullLine" id="fullNow">המילים יופיעו כאן</div><div class="fullLine next" id="fullNext">השורה הבאה</div><div class="fullHint">חיצים ↑ ↓ לשינוי מהירות הצביעה</div></div>
+<div class="fullLyrics"><div class="fullBrand">✧ יום הולדת שמח לשרה ✧</div><div class="fullLine" id="fullNow">המילים יופיעו כאן</div><div class="fullLine next" id="fullNext">השורה הבאה</div><div class="fullHint">חיצים ↑ ↓ לשינוי מהירות הצביעה · Enter לעצירה והמשך המילים</div><div class="pauseNotice" id="pauseNotice">⏸ המילים מושהות — לחצו Enter להמשך</div></div>
 <div class="fullControls"><strong>מהירות</strong><button id="fullUp">↑</button><strong><span id="fullSpeed">100</span><br>מילים בדקה</strong><button id="fullDown">↓</button></div>
 </div>
 <div class="footer">💖 ערב שכולו שמחה, מוזיקה ואהבה לשרה 💖</div>
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, audioUrl=null;
+let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, lyricPaused=false, audioUrl=null, audioCtx=null, analyser=null, beatFrame=null, lastOnset=0, beatIntervals=[], lastLevel=0;
 const audio=$('audio');
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SarahKaraokeDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function allSongs(){return new Promise((resolve,reject)=>{const r=db.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
@@ -83,9 +83,9 @@ function renderLyrics(){
 }
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function stopTicker(){if(ticker){clearTimeout(ticker);ticker=null}}
-function scheduleWord(){stopTicker();if(!playing)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
-function start(){if(!lines().length)return;playing=true;$('playBtn').textContent='⏸ השהה';if(audio.src&&audio.paused)audio.play().catch(()=>{});scheduleWord()}
-function pause(){playing=false;stopTicker();audio.pause();$('playBtn').textContent='▶ נגן'}
+function scheduleWord(){stopTicker();if(!playing||lyricPaused)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
+function start(){if(!lines().length)return;lyricPaused=false;$("pauseNotice").classList.remove("show");playing=true;startBeatTracking();$('playBtn').textContent='⏸ השהה';if(audio.src&&audio.paused)audio.play().catch(()=>{});scheduleWord()}
+function pause(){playing=false;lyricPaused=false;stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן'}
 function renderSongs(){const box=$('songList');box.innerHTML='';if(!songs.length){box.innerHTML='<small>עדיין לא נשמרו שירים</small>';return}songs.forEach(s=>{const row=document.createElement('div');row.className='songitem';const b=document.createElement('button');b.textContent='🎵 '+s.title+(s.artist?' — '+s.artist:'');b.onclick=()=>selectSong(s.id);const del=document.createElement('button');del.textContent='✕';del.title='מחיקת שיר';del.style.cssText='flex:0;color:#b23b6c;font-size:18px';del.onclick=async()=>{if(confirm('למחוק את השיר?')){await deleteSong(s.id);if(selectedId===s.id){selectedId=null;pause();audio.removeAttribute('src');$('trackTitle').textContent='בחר שיר מהרשימה או הוסף שיר חדש';renderLyrics()}songs=await allSongs();renderSongs()}};row.append(b,del);box.append(row)})}
 function selectSong(id){pause();selectedId=id;const s=songs.find(x=>x.id===id);lineIndex=0;wordIndex=0;$('trackTitle').textContent=s.title+(s.artist?' · '+s.artist:'');$('songTitle').value=s.title;$('artist').value=s.artist||'';$('lyrics').value=s.lyrics.join('\n');if(audioUrl)URL.revokeObjectURL(audioUrl);audioUrl=s.audio?URL.createObjectURL(s.audio):null;if(audioUrl){audio.src=audioUrl;audio.load()}else{audio.removeAttribute('src');audio.load()}renderLyrics();$('playerStatus').textContent='השיר נטען. לחצו נגן כדי להתחיל.'}
 $('saveSong').onclick=async()=>{const title=$('songTitle').value.trim(),lyrics=$('lyrics').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),file=$('audioFile').files[0];if(!title||!lyrics.length){$('saveStatus').textContent='יש להזין שם שיר ומילים.';return}const old=songs.find(s=>s.id===selectedId);const song={id:selectedId||crypto.randomUUID(),title,artist:$('artist').value.trim(),lyrics,audio:file||old?.audio||null};await putSong(song);songs=await allSongs();selectedId=song.id;renderSongs();selectSong(song.id);$('saveStatus').textContent='השיר נשמר בהצלחה במכשיר הזה 💗';$('audioFile').value=''};
@@ -103,12 +103,43 @@ $('fullBtn').onclick=()=>{$('karaokeFull').classList.add('active');$('fullSpeed'
 function closeFull(){$('karaokeFull').classList.remove('active');if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{})}
 $('exitFull').onclick=closeFull;
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)$('karaokeFull').classList.remove('active')});
-document.addEventListener('keydown',e=>{if(!$('karaokeFull').classList.contains('active'))return;if(e.key==='ArrowUp'){e.preventDefault();changeSpeed(10)}if(e.key==='ArrowDown'){e.preventDefault();changeSpeed(-10)}if(e.key==='Escape')closeFull()});
+document.addEventListener('keydown',e=>{
+ if(!$('karaokeFull').classList.contains('active'))return;
+ if(e.key==='ArrowUp'){e.preventDefault();changeSpeed(10)}
+ if(e.key==='ArrowDown'){e.preventDefault();changeSpeed(-10)}
+ if(e.key==='Enter'){e.preventDefault();toggleLyricPause()}
+ if(e.key==='Escape')closeFull()
+});
+function toggleLyricPause(){
+ if(!playing && !lyricPaused){lyricPaused=true;$('pauseNotice').classList.add('show');return}
+ lyricPaused=!lyricPaused;
+ $('pauseNotice').classList.toggle('show',lyricPaused);
+ if(lyricPaused)stopTicker();else if(playing)scheduleWord();
+}
+function startBeatTracking(){
+ if(!audio.src||!audio.paused===false)return;
+ try{
+  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();const source=audioCtx.createMediaElementSource(audio);analyser=audioCtx.createAnalyser();analyser.fftSize=1024;source.connect(analyser);analyser.connect(audioCtx.destination)}
+  audioCtx.resume();const data=new Uint8Array(analyser.frequencyBinCount);lastOnset=0;lastLevel=0;
+  const scan=()=>{
+   if(!playing||audio.paused){beatFrame=null;return}
+   analyser.getByteFrequencyData(data);let energy=0;for(let i=2;i<data.length/2;i++)energy+=data[i];energy/=data.length/2;
+   const now=performance.now(), rising=energy>lastLevel*1.22&&energy>18;
+   if(rising&&now-lastOnset>260){
+    if(lastOnset){const gap=(now-lastOnset)/1000;if(gap>=.33&&gap<=1.2){beatIntervals.push(gap);if(beatIntervals.length>6)beatIntervals.shift();const avg=beatIntervals.reduce((a,b)=>a+b,0)/beatIntervals.length;const bpm=Math.max(50,Math.min(180,60/avg));const target=Math.max(50,Math.min(180,Math.round(bpm)));const current=Number($('speed').value);setSpeed(Math.round(current*.75+target*.25))}}
+    lastOnset=now;
+   }
+   lastLevel=lastLevel*.7+energy*.3;beatFrame=requestAnimationFrame(scan);
+  };
+  if(beatFrame)cancelAnimationFrame(beatFrame);scan();
+ }catch(err){$('playerStatus').textContent='לא ניתן לנתח את קצב המנגינה בדפדפן הזה; אפשר לכוון ידנית.'}
+}
+function stopBeatTracking(){if(beatFrame)cancelAnimationFrame(beatFrame);beatFrame=null;}
 
 $('slower').onclick=()=>changeSpeed(-10);
 $('faster').onclick=()=>changeSpeed(10);
-audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';scheduleWord()}};
-audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();$('playBtn').textContent='▶ נגן'};
+audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';startBeatTracking();scheduleWord()}};
+audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן'};
 audio.onended=()=>pause();
 (async()=>{try{db=await openDB();songs=await allSongs();renderSongs()}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
 </script>
