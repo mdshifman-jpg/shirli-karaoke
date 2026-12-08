@@ -79,7 +79,7 @@ input[type=text],textarea{width:100%;border:1px solid #ffffff25;border-radius:11
 </div>
 <script>
 const $=id=>document.getElementById(id);
-let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, lyricPaused=false, audioUrl=null, audioCtx=null, analyser=null, beatFrame=null, lastOnset=0, beatIntervals=[], lastLevel=0, introTimer=null, visualizerCtx=null, vizData=null;
+let db, songs=[], selectedId=null, lineIndex=0, wordIndex=0, ticker=null, playing=false, lyricPaused=false, audioUrl=null, audioCtx=null, analyser=null, beatFrame=null, lastOnset=0, beatIntervals=[], lastLevel=0, introTimer=null, visualizerCtx=null, vizData=null, voiceStarted=false, voiceSince=0, lastVocalPulse=0, vocalIntervals=[];
 const audio=$('audio');
 function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('SarahKaraokeDB',1);req.onupgradeneeded=()=>req.result.createObjectStore('songs',{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function allSongs(){return new Promise((resolve,reject)=>{const r=db.transaction('songs').objectStore('songs').getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error)})}
@@ -101,12 +101,13 @@ function stopTicker(){if(ticker){clearTimeout(ticker);ticker=null}}
 function scheduleWord(){stopTicker();if(!playing||lyricPaused)return;ticker=setTimeout(()=>{const ws=lines()[lineIndex]?.trim().split(/\s+/)||[];wordIndex++;if(wordIndex>=ws.length){lineIndex++;wordIndex=0;if(lineIndex>=lines().length){lineIndex=Math.max(0,lines().length-1);playing=false;$('playBtn').textContent='▶ נגן';stopTicker();renderLyrics();return}}renderLyrics();scheduleWord()},60000/Number($('speed').value))}
 function start(){
  if(!lines().length)return;
- lyricPaused=false;$("pauseNotice").classList.remove("show");playing=true;$('playBtn').textContent='⏸ השהה';
+ lyricPaused=false;voiceStarted=false;voiceSince=0;lastVocalPulse=0;vocalIntervals=[];
+ $("pauseNotice").classList.remove("show");playing=true;$('playBtn').textContent='⏸ השהה';
  showSongSplash();clearTimeout(introTimer);
  introTimer=setTimeout(()=>{
   $('songSplash').classList.remove('show');
-  if(audio.src&&audio.paused)audio.play().catch(()=>{});
-  startBeatTracking();scheduleWord();
+  if(audio.src){$('playerStatus').textContent='ממתין לזיהוי תחילת השירה…';if(audio.paused)audio.play().catch(()=>{})}
+  else {voiceStarted=true;scheduleWord()}
  },1800);
 }
 function pause(){playing=false;lyricPaused=false;clearTimeout(introTimer);$('songSplash').classList.remove('show');stopTicker();stopBeatTracking();audio.pause();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'}
@@ -141,22 +142,34 @@ function toggleLyricPause(){
  if(lyricPaused)stopTicker();else if(playing)scheduleWord();
 }
 function startBeatTracking(){
- if(!audio.src||!audio.paused===false)return;
+ if(!audio.src)return;
  try{
-  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();const source=audioCtx.createMediaElementSource(audio);analyser=audioCtx.createAnalyser();analyser.fftSize=1024;source.connect(analyser);analyser.connect(audioCtx.destination)}
-  audioCtx.resume();const data=new Uint8Array(analyser.frequencyBinCount);lastOnset=0;lastLevel=0;
+  if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();const source=audioCtx.createMediaElementSource(audio);analyser=audioCtx.createAnalyser();analyser.fftSize=2048;source.connect(analyser);analyser.connect(audioCtx.destination)}
+  audioCtx.resume();const data=new Uint8Array(analyser.frequencyBinCount);let smoothedVoice=0,previousMid=0;
   const scan=()=>{
    if(!playing||audio.paused){beatFrame=null;return}
-   analyser.getByteFrequencyData(data);drawVisualizer();let energy=0;for(let i=2;i<data.length/2;i++)energy+=data[i];energy/=data.length/2;
-   const now=performance.now(), rising=energy>lastLevel*1.22&&energy>18;
-   if(rising&&now-lastOnset>260){
-    if(lastOnset){const gap=(now-lastOnset)/1000;if(gap>=.33&&gap<=1.2){beatIntervals.push(gap);if(beatIntervals.length>6)beatIntervals.shift();const avg=beatIntervals.reduce((a,b)=>a+b,0)/beatIntervals.length;const bpm=Math.max(50,Math.min(180,60/avg));const target=Math.max(50,Math.min(180,Math.round(bpm)));const current=Number($('speed').value);setSpeed(Math.round(current*.75+target*.25))}}
-    lastOnset=now;
+   analyser.getByteFrequencyData(data);drawVisualizer();
+   const hzPerBin=audioCtx.sampleRate/analyser.fftSize;let low=0,mid=0,high=0,midPeak=0,midCount=0;
+   for(let i=0;i<data.length;i++){const hz=i*hzPerBin,v=data[i];if(hz>=70&&hz<180)low+=v;if(hz>=180&&hz<3000){mid+=v;midCount++;if(v>midPeak)midPeak=v}if(hz>=3000&&hz<7000)high+=v}
+   mid/=Math.max(1,midCount);const total=low+mid*midCount+high+1,midShare=(mid*midCount)/total,now=performance.now();
+   // Approximate vocal activity from sustained midrange energy and changing harmonics.
+   const candidate=mid>24&&midShare>.34&&midPeak>55;
+   smoothedVoice=smoothedVoice*.78+(candidate?1:0)*.22;
+   if(!voiceStarted){
+    if(smoothedVoice>.62){if(!voiceSince)voiceSince=now;if(now-voiceSince>420){voiceStarted=true;$('playerStatus').textContent='זוהתה פעילות קולית — המילים מתחילות';scheduleWord()}}
+    else voiceSince=0;
+   }else if(smoothedVoice>.48){
+    // Adjust gently from vocal-energy pulses, not the full instrumental beat.
+    const pulse=mid>previousMid*1.20&&mid>29;
+    if(pulse&&now-lastVocalPulse>230){
+     if(lastVocalPulse){const gap=(now-lastVocalPulse)/1000;if(gap>=.22&&gap<=1.05){vocalIntervals.push(gap);if(vocalIntervals.length>5)vocalIntervals.shift();const avg=vocalIntervals.reduce((x,y)=>x+y,0)/vocalIntervals.length;const estimate=Math.max(55,Math.min(210,Math.round(60/avg)));setSpeed(Math.round(Number($('speed').value)*.88+estimate*.12))}}
+     lastVocalPulse=now;
+    }
    }
-   lastLevel=lastLevel*.7+energy*.3;beatFrame=requestAnimationFrame(scan);
+   previousMid=previousMid*.65+mid*.35;beatFrame=requestAnimationFrame(scan);
   };
   if(beatFrame)cancelAnimationFrame(beatFrame);scan();
- }catch(err){$('playerStatus').textContent='לא ניתן לנתח את קצב המנגינה בדפדפן הזה; אפשר לכוון ידנית.'}
+ }catch(err){$('playerStatus').textContent='לא ניתן לנתח את הקול בקובץ הזה; אפשר לכוון ידנית.'}
 }
 function stopBeatTracking(){if(beatFrame)cancelAnimationFrame(beatFrame);beatFrame=null;}
 function showSongSplash(){const s=songs.find(x=>x.id===selectedId);if(!s)return;$('splashTitle').textContent=s.title;$('splashArtist').textContent=s.artist||'שרים לשרה באהבה';$('songSplash').classList.remove('show');void $('songSplash').offsetWidth;$('songSplash').classList.add('show')}
@@ -166,7 +179,7 @@ function drawVisualizer(){const canvas=$('visualizer');if(!canvas||!analyser)ret
 
 $('slower').onclick=()=>changeSpeed(-10);
 $('faster').onclick=()=>changeSpeed(10);
-audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸';scheduleWord()}startBeatTracking()};
+audio.onplay=()=>{if(!playing){playing=true;$('playBtn').textContent='⏸ השהה';$('fullPlayToggle').textContent='⏸'}startBeatTracking()};
 audio.onpause=()=>{if(playing&&audio.ended)return;playing=false;stopTicker();stopBeatTracking();$('playBtn').textContent='▶ נגן';$('fullPlayToggle').textContent='▶ / ⏸'};
 audio.onended=()=>pause();
 (async()=>{try{db=await openDB();songs=await allSongs();renderSongs()}catch(e){$('saveStatus').textContent='לא ניתן לשמור בדפדפן הזה. נסו דפדפן עדכני.'}})();
