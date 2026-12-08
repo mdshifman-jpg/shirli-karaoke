@@ -115,28 +115,21 @@ async function uploadSongToCloud(song){
 async function syncSongs(){
  if(!cloud){cloudMessage('שירות הסנכרון לא נטען. בדוק חיבור לאינטרנט.');return}
  if(!currentUser){cloudMessage('כדי להציג את השירים, התחבר תחילה עם כתובת האימייל שבה הם נשמרו.');return}
- if(syncing)return;syncing=true;$('syncBtn').disabled=true;cloudMessage('מתחבר לספריית השירים האישית…');
+ if(syncing)return;syncing=true;$('syncBtn').disabled=true;cloudMessage('מוריד את השירים וקובצי השמע מהענן…');
  try{
   const {data:remoteRows,error}=await cloud.from('karaoke_songs').select('*').order('updated_at',{ascending:true});
   if(error)throw error;
-  const remoteById=new Map((remoteRows||[]).map(r=>[r.id,r]));
-  for(const local of songs){
-   const remote=remoteById.get(local.id);
-   const localTime=Number(local.updatedAt||0),remoteTime=remote?new Date(remote.updated_at).getTime():0;
-   if(!remote||localTime>remoteTime){await uploadSongToCloud(local);remoteById.delete(local.id)}
-   else{
-    const updated={...local,title:remote.title,artist:remote.artist||'',lyrics:remote.lyrics||[],timings:remote.timings||[],audioPath:remote.audio_path||null,updatedAt:remoteTime};
-    if(remote.audio_path){const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);if(downloadError)throw downloadError;updated.audio=blob}
-    await putSong(updated);remoteById.delete(local.id);
+  for(const remote of (remoteRows||[])){
+   const imported={id:remote.id,title:remote.title,artist:remote.artist||'',lyrics:Array.isArray(remote.lyrics)?remote.lyrics:[],timings:Array.isArray(remote.timings)?remote.timings:[],audioPath:remote.audio_path||null,updatedAt:new Date(remote.updated_at).getTime(),audio:null};
+   if(remote.audio_path){
+    const {data:blob,error:downloadError}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);
+    if(downloadError)throw new Error('לא ניתן להוריד קובץ שמע ('+remote.title+'): '+downloadError.message);
+    imported.audio=blob;
    }
-  }
-  for(const remote of remoteById.values()){
-   const imported={id:remote.id,title:remote.title,artist:remote.artist||'',lyrics:remote.lyrics||[],timings:remote.timings||[],audioPath:remote.audio_path||null,updatedAt:new Date(remote.updated_at).getTime(),audio:null};
-   if(remote.audio_path){const {data:blob,error}=await cloud.storage.from('karaoke-audio').download(remote.audio_path);if(error)throw error;imported.audio=blob}
    await putSong(imported);
   }
   songs=await allSongs();renderSongs();if(selectedId&&songs.some(s=>s.id===selectedId))selectSong(selectedId);
-  cloudMessage('הסנכרון הושלם. נמצאו '+songs.length+' שירים בחשבון שלך.');
+  cloudMessage('הסנכרון הושלם. נמצאו '+(remoteRows||[]).length+' שירים בחשבון שלך.');
  }catch(e){console.error(e);cloudMessage('הסנכרון נכשל: '+(e.message||'בדוק את הגדרות Supabase.'))}
  finally{syncing=false;$('syncBtn').disabled=false}
 }
@@ -156,6 +149,7 @@ $('loginBtn').onclick=async()=>{
 };
 $('syncBtn').onclick=()=>syncSongs();
 $('logoutBtn').onclick=async()=>{if(cloud)await cloud.auth.signOut();currentUser=null;cloudMessage('התנתקת מהחשבון.')};
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function lines(){return (songs.find(s=>s.id===selectedId)?.lyrics||[]).filter(x=>x.trim())}
 function renderLyrics(){
  const ls=lines(), now=$('lineNow'), next=$('lineNext');
